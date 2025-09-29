@@ -1,0 +1,271 @@
+.todo-app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.todo-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.todo-header h1 {
+  color: #343a40;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+}
+
+.todo-stats {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 1.1rem;
+  color: #6c757d;
+}
+
+.todo-stats span {
+  background: #f8f9fa;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.reminder-settings-button,
+.notification-button {
+  padding: 8px 16px;
+  border: 2px solid #e9ecef;
+  border-radius: 25px;
+  background: white;
+  color: #495057;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.reminder-settings-button:hover,
+.notification-button:hover {
+  background: #e9ecef;
+  transform: translateY(-1px);
+  border-color: #007bff;
+}
+
+.notification-button.ready {
+  border-color: #28a745;
+  color: #28a745;
+}
+
+.notification-button.error {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.notification-button.unsupported {
+  border-color: #6c757d;
+  color: #6c757d;
+}
+
+.notification-button.denied {
+  border-color: #ffc107;
+  color: #ffc107;
+}
+
+.todo-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.view-toggle,
+.filter-toggle {
+  display: flex;
+  gap: 10px;
+}
+
+.view-toggle button,
+.filter-toggle button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 25px;
+  background: white;
+  color: #495057;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.view-toggle button:hover,
+.filter-toggle button:hover {
+  background: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.view-toggle button.active,
+.filter-toggle button.active {
+  background: #007bff;
+  color: white;
+}
+
+.todo-form {
+  margin-bottom: 30px;
+}
+
+.input-group {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.todo-input {
+  flex: 1;
+  min-width: 300px;
+  padding: 15px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  transition: border-color 0.3s ease;
+}
+
+.todo-input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.priority-select {
+  padding: 15px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  background: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.voice-button {
+  padding: 15px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  min-width: 120px;
+}
+
+.voice-button:hover {
+  border-color: #28a745;
+  background: #f8fff8;
+}
+
+.voice-button.listening {
+  background: #28a745;
+  color: white;
+  border-color: #28a745;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.add-button {
+  padding: 15px 30px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-button:hover {
+  background: #0056b3;
+  transform: translateY(-1px);
+}
+
+.todo-list-container {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+  font-size: 1.2rem;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .todo-app {
+    padding: 15px;
+  }
+
+  .todo-header h1 {
+    font-size: 2rem;
+  }
+
+  .todo-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .todo-input,
+  .priority-select,
+  .voice-button,
+  .add-button {
+    width: 100%;
+  }
+
+  .view-toggle,
+  .filter-toggle {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminder Settings - Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .card-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .settings-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .settings-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #4facfe;
+        }
+
+        .checkbox-group span {
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        select, input[type="range"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .volume-control input[type="range"] {
+            flex: 1;
+        }
+
+        .volume-value {
+            min-width: 50px;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 233, 123, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(250, 112, 154, 0.3);
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .info-box h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-box li {
+            padding: 5px 0;
+            color: #424242;
+        }
+
+        .info-box li::before {
+            content: "✅ ";
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card-body {
+                padding: 20px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏰ Reminder Settings</h1>
+            <p>Configure your todo reminders with sound notifications</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>🎵 Sound-Enabled Reminder Configuration</h2>
+                <p>Customize how you want to be reminded of your todos</p>
+            </div>
+
+            <div class="card-body">
+                <div class="info-box">
+                    <h4>🎯 Features Available:</h4>
+                    <ul>
+                        <li>Multiple reminder sound types (Bell, Chime, Digital, Gentle)</li>
+                        <li>Adjustable volume control (0-100%)</li>
+                        <li>Sound test functionality</li>
+                        <li>Quiet hours configuration</li>
+                        <li>Vibration settings for mobile</li>
+                        <li>Repeat reminder options</li>
+                        <li>Default reminder timing</li>
+                    </ul>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- General Settings -->
+                    <div class="settings-section">
+                        <h3>📅 General Settings</h3>
+
+                        <div class="setting-group">
+                            <label>Enable Reminders</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="remindersEnabled" checked>
+                                <span>Allow reminders for todos</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="defaultTime">Default Reminder Time</label>
+                            <select id="defaultTime">
+                                <option value="5">5 minutes before</option>
+                                <option value="15" selected>15 minutes before</option>
+                                <option value="30">30 minutes before</option>
+                                <option value="60">1 hour before</option>
+                                <option value="120">2 hours before</option>
+                                <option value="1440">1 day before</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sound Settings -->
+                    <div class="settings-section">
+                        <h3>🔊 Sound Settings</h3>
+
+                        <div class="setting-group">
+                            <label>Enable Sound</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="soundEnabled" checked>
+                                <span>Play sound notifications</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="soundType">Sound Type</label>
+                            <select id="soundType">
+                                <option value="bell" selected>🔔 Bell</option>
+                                <option value="chime">🔔 Chime</option>
+                                <option value="digital">📱 Digital</option>
+                                <option value="gentle">🎵 Gentle</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-group">
+                            <label>Volume Control</label>
+                            <div class="volume-control">
+                                <input type="range" id="volume" min="0" max="100" value="70">
+                                <span class="volume-value" id="volumeValue">70%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Settings -->
+                    <div class="settings-section">
+                        <h3>📳 Additional Settings</h3>
+
+                        <div class="setting-group">
+                            <label>Vibration</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="vibrationEnabled" checked>
+                                <span>Enable vibration (mobile)</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label>Quiet Hours</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="quietHoursEnabled">
+                                <span>Disable notifications during quiet hours</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="quietStart">Quiet Hours Start</label>
+                            <input type="time" id="quietStart" value="22:00">
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="quietEnd">Quiet Hours End</label>
+                            <input type="time" id="quietEnd" value="08:00">
+                        </div>
+                    </div>
+
+                    <!-- Repeat Options -->
+                    <div class="settings-section">
+                        <h3>🔄 Repeat Options</h3>
+
+                        <div class="setting-group">
+                            <label>Repeat Reminders</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="repeatDaily">
+                                <span>Daily reminders</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="repeatWeekly">
+                                <span>Weekly reminders</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="repeatMonthly">
+                                <span>Monthly reminders</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="testSound()">
+                        🔊 Test Sound
+                    </button>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        💾 Save Settings
+                    </button>
+                    <button class="btn btn-danger" onclick="resetSettings()">
+                        🔄 Reset to Default
+                    </button>
+                </div>
+
+                <div id="status" class="status" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Back to <a href="enhanced-todo-app.html">Todo App</a> | View <a href="test-sound-notifications.html">Sound Test Page</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize volume display
+        document.getElementById('volume').addEventListener('input', function() {
+            document.getElementById('volumeValue').textContent = this.value + '%';
+        });
+
+        function testSound() {
+            const soundEnabled = document.getElementById('soundEnabled').checked;
+            const soundType = document.getElementById('soundType').value;
+            const volume = document.getElementById('volume').value / 100;
+
+            if (!soundEnabled) {
+                showStatus('❌ Sound notifications are disabled', 'error');
+                return;
+            }
+
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                // Different frequencies for different sound types
+                const frequencies = {
+                    bell: 800,
+                    chime: 600,
+                    digital: 1000,
+                    gentle: 400
+                };
+
+                oscillator.frequency.setValueAtTime(frequencies[soundType] || 800, audioContext.currentTime);
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(volume * 0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.8);
+
+                showStatus(`✅ Sound test successful! Played ${soundType} tone at ${volume * 100}% volume`, 'success');
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                enabled: document.getElementById('remindersEnabled').checked,
+                defaultReminderTime: parseInt(document.getElementById('defaultTime').value),
+                soundEnabled: document.getElementById('soundEnabled').checked,
+                soundType: document.getElementById('soundType').value,
+                soundVolume: parseInt(document.getElementById('volume').value),
+                vibrationEnabled: document.getElementById('vibrationEnabled').checked,
+                quietHours: {
+                    enabled: document.getElementById('quietHoursEnabled').checked,
+                    start: document.getElementById('quietStart').value,
+                    end: document.getElementById('quietEnd').value
+                },
+                repeatOptions: {
+                    daily: document.getElementById('repeatDaily').checked,
+                    weekly: document.getElementById('repeatWeekly').checked,
+                    monthly: document.getElementById('repeatMonthly').checked
+                }
+            };
+
+            localStorage.setItem('reminderSettings', JSON.stringify(settings));
+            showStatus('✅ Settings saved successfully!', 'success');
+        }
+
+        function resetSettings() {
+            document.getElementById('remindersEnabled').checked = true;
+            document.getElementById('defaultTime').value = '15';
+            document.getElementById('soundEnabled').checked = true;
+            document.getElementById('soundType').value = 'bell';
+            document.getElementById('volume').value = '70';
+            document.getElementById('volumeValue').textContent = '70%';
+            document.getElementById('vibrationEnabled').checked = true;
+            document.getElementById('quietHoursEnabled').checked = false;
+            document.getElementById('quietStart').value = '22:00';
+            document.getElementById('quietEnd').value = '08:00';
+            document.getElementById('repeatDaily').checked = false;
+            document.getElementById('repeatWeekly').checked = false;
+            document.getElementById('repeatMonthly').checked = false;
+
+            showStatus('🔄 Settings reset to default', 'success');
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Load saved settings on page load
+        window.addEventListener('load', function() {
+            const saved = localStorage.getItem('reminderSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+
+                document.getElementById('remindersEnabled').checked = settings.enabled;
+                document.getElementById('defaultTime').value = settings.defaultReminderTime;
+                document.getElementById('soundEnabled').checked = settings.soundEnabled;
+                document.getElementById('soundType').value = settings.soundType;
+                document.getElementById('volume').value = settings.soundVolume;
+                document.getElementById('volumeValue').textContent = settings.soundVolume + '%';
+                document.getElementById('vibrationEnabled').checked = settings.vibrationEnabled;
+
+                if (settings.quietHours) {
+                    document.getElementById('quietHoursEnabled').checked = settings.quietHours.enabled;
+                    document.getElementById('quietStart').value = settings.quietHours.start;
+                    document.getElementById('quietEnd').value = settings.quietHours.end;
+                }
+
+                if (settings.repeatOptions) {
+                    document.getElementById('repeatDaily').checked = settings.repeatOptions.daily;
+                    document.getElementById('repeatWeekly').checked = settings.repeatOptions.weekly;
+                    document.getElementById('repeatMonthly').checked = settings.repeatOptions.monthly;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "sounds": [
+    {
+      "id": "bell",
+      "name": "Classic Bell",
+      "file": "bell.mp3",
+      "description": "Traditional notification bell sound"
+    },
+    {
+      "id": "chime",
+      "name": "Gentle Chime",
+      "file": "chime.mp3",
+      "description": "Soft and pleasant chime sound"
+    },
+    {
+      "id": "digital",
+      "name": "Digital Beep",
+      "file": "digital.mp3",
+      "description": "Modern digital notification sound"
+    },
+    {
+      "id": "gentle",
+      "name": "Soft Tone",
+      "file": "gentle.mp3",
+      "description": "Calm and gentle notification tone"
+    }
+  ],
+  "defaultSound": "bell",
+  "defaultVolume": 0.7
+}

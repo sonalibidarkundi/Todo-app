@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Notification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        select, input[type="range"] {
+            padding: 5px;
+            margin: 5px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔊 Sound Notification Test</h1>
+        <p>This page tests the sound notification functionality for the todo app.</p>
+
+        <div class="test-section">
+            <h3>Sound Service Test</h3>
+            <div id="sound-status" class="status info">Loading sound service...</div>
+            <button onclick="testSoundService()">Test Sound Service</button>
+            <button onclick="testAllSounds()">Test All Sounds</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Individual Sound Test</h3>
+            <label>
+                Select Sound:
+                <select id="sound-select">
+                    <option value="bell">Classic Bell</option>
+                    <option value="chime">Gentle Chime</option>
+                    <option value="digital">Digital Beep</option>
+                    <option value="gentle">Soft Tone</option>
+                </select>
+            </label>
+            <br>
+            <label>
+                Volume: <span id="volume-value">70%</span>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.7">
+            </label>
+            <br>
+            <button onclick="playSelectedSound()">Play Selected Sound</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Notification Test</h3>
+            <button onclick="testNotification()">Test Browser Notification</button>
+            <button onclick="testNotificationWithSound()">Test Notification with Sound</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Reminder Simulation</h3>
+            <button onclick="simulateReminder()">Simulate Todo Reminder</button>
+        </div>
+
+        <div id="test-results" class="test-section" style="display: none;">
+            <h3>Test Results</h3>
+            <div id="results-content"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import soundService from './services/soundService.js';
+
+        let testResults = [];
+
+        // Initialize sound service
+        async function initializeSoundService() {
+            try {
+                await soundService.loadSoundsConfig();
+                updateStatus('Sound service loaded successfully!', 'success');
+                return true;
+            } catch (error) {
+                updateStatus('Error loading sound service: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('sound-status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function addTestResult(test, success, details = '') {
+            testResults.push({ test, success, details });
+            showTestResults();
+        }
+
+        function showTestResults() {
+            const resultsDiv = document.getElementById('test-results');
+            const contentDiv = document.getElementById('results-content');
+
+            resultsDiv.style.display = 'block';
+            contentDiv.innerHTML = testResults.map(result => {
+                const icon = result.success ? '✅' : '❌';
+                const status = result.success ? 'PASS' : 'FAIL';
+                return `<div><strong>${icon} ${result.test}</strong> - ${status}${result.details ? ': ' + result.details : ''}</div>`;
+            }).join('');
+        }
+
+        async function testSoundService() {
+            const initialized = await initializeSoundService();
+            addTestResult('Sound Service Initialization', initialized);
+
+            if (initialized) {
+                const sounds = soundService.getAvailableSounds();
+                addTestResult('Available Sounds Loaded', sounds.length > 0, `Found ${sounds.length} sounds`);
+
+                const settings = soundService.getCurrentSettings();
+                addTestResult('Sound Settings', true, `Sound: ${settings.selectedSound}, Volume: ${settings.volume}, Enabled: ${settings.soundEnabled}`);
+            }
+        }
+
+        async function testAllSounds() {
+            const initialized = await initializeSoundService();
+            if (!initialized) return;
+
+            const sounds = soundService.getAvailableSounds();
+            for (const sound of sounds) {
+                try {
+                    await soundService.playSound(sound.id, 0.5);
+                    addTestResult(`Play ${sound.name}`, true);
+                    // Wait a bit between sounds
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                } catch (error) {
+                    addTestResult(`Play ${sound.name}`, false, error.message);
+                }
+            }
+        }
+
+        async function playSelectedSound() {
+            const soundSelect = document.getElementById('sound-select');
+            const volumeSlider = document.getElementById('volume-slider');
+            const soundId = soundSelect.value;
+            const volume = parseFloat(volumeSlider.value);
+
+            try {
+                await soundService.playSound(soundId, volume);
+                addTestResult('Play Selected Sound', true, `${soundId} at ${Math.round(volume * 100)}% volume`);
+            } catch (error) {
+                addTestResult('Play Selected Sound', false, error.message);
+            }
+        }
+
+        async function testNotification() {
+            if (Notification.permission === 'granted') {
+                new Notification('Test Notification', {
+                    body: 'This is a test notification without sound',
+                    icon: '/icon-192x192.png'
+                });
+                addTestResult('Browser Notification', true);
+            } else if (Notification.permission === 'default') {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    new Notification('Test Notification', {
+                        body: 'Permission granted and notification shown',
+                        icon: '/icon-192x192.png'
+                    });
+                    addTestResult('Browser Notification Permission', true);
+                } else {
+                    addTestResult('Browser Notification Permission', false, 'Permission denied');
+                }
+            } else {
+                addTestResult('Browser Notification Permission', false, 'Permission previously denied');
+            }
+        }
+
+        async function testNotificationWithSound() {
+            const initialized = await initializeSoundService();
+            if (!initialized) return;
+
+            if (Notification.permission === 'granted') {
+                try {
+                    await soundService.playSound('bell', 0.7);
+                    new Notification('Test Notification with Sound', {
+                        body: 'This notification should play a sound',
+                        icon: '/icon-192x192.png'
+                    });
+                    addTestResult('Notification with Sound', true);
+                } catch (error) {
+                    addTestResult('Notification with Sound', false, error.message);
+                }
+            } else {
+                addTestResult('Notification with Sound', false, 'Notification permission not granted');
+            }
+        }
+
+        async function simulateReminder() {
+            const initialized = await initializeSoundService();
+            if (!initialized) return;
+
+            const soundSelect = document.getElementById('sound-select');
+            const volumeSlider = document.getElementById('volume-slider');
+            const soundId = soundSelect.value;
+            const volume = parseFloat(volumeSlider.value);
+
+            try {
+                await soundService.playSound(soundId, volume);
+                setTimeout(() => {
+                    new Notification('Todo Reminder', {
+                        body: `Don't forget: Complete your important task!`,
+                        icon: '/icon-192x192.png',
+                        tag: 'todo-reminder',
+                        requireInteraction: true
+                    });
+                }, 500);
+                addTestResult('Simulated Reminder', true, `Sound: ${soundId}, Volume: ${Math.round(volume * 100)}%`);
+            } catch (error) {
+                addTestResult('Simulated Reminder', false, error.message);
+            }
+        }
+
+        // Volume slider event listener
+        document.getElementById('volume-slider').addEventListener('input', function() {
+            const volume = parseFloat(this.value);
+            document.getElementById('volume-value').textContent = Math.round(volume * 100) + '%';
+        });
+
+        // Initialize on page load
+        initializeSoundService();
+    </script>
+</body>
+</html>
