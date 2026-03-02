@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
+import { useAuth } from '../contexts/AuthContext';
 import Todo from '../Todo';
 import KanbanBoard from './KanbanBoard';
 import TodoForm from './TodoForm';
@@ -10,11 +11,30 @@ const TodoApp = () => {
   const [todos, setTodos] = useState([]);
   const [view, setView] = useState('list'); // 'list' or 'kanban'
   const [filter, setFilter] = useState('all'); // 'all', 'active', 'completed'
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const socketRef = useRef();
+  const { user } = useAuth();
+
+  // Use environment variable or default to localhost for development
+  const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000';
 
   useEffect(() => {
     // Initialize Socket.IO connection
-    socketRef.current = io('http://localhost:5000');
+    socketRef.current = io(SOCKET_URL);
+
+    // Wait for socket to connect, then authenticate
+    socketRef.current.on('connect', () => {
+      console.log('Socket connected, authenticating...');
+      // Use user's _id or email, or fall back to 'guest' for unauthenticated users
+      const userId = user ? (user._id || user.id || user.email) : 'guest';
+      socketRef.current.emit('authenticate', userId);
+    });
+
+    // Handle authentication confirmation
+    socketRef.current.on('authenticated', () => {
+      console.log('Socket authenticated successfully');
+      setIsAuthenticated(true);
+    });
 
     // Load initial todos
     socketRef.current.on('loadTodos', (initialTodos) => {
@@ -50,7 +70,7 @@ const TodoApp = () => {
         socketRef.current.disconnect();
       }
     };
-  }, []);
+  }, [user]);
 
   const addTodo = (todoText, priority = 'medium') => {
     const newTodo = {

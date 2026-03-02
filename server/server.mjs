@@ -39,6 +39,10 @@ const notificationService = new NotificationService(io);
 // Database functions for todos
 async function loadTodosFromDB(userId) {
   try {
+    // If no userId is provided, return empty array (todos are loaded per-user after authentication)
+    if (!userId) {
+      return [];
+    }
     const todos = await Todo.find({ userId }).sort({ id: 1 });
     return todos.map(todo => ({
       id: todo.id,
@@ -229,6 +233,9 @@ io.on('connection', (socket) => {
     console.log('User authenticated:', userId);
     currentUserId = userId;
 
+    // Send authentication confirmation to client
+    socket.emit('authenticated');
+
     // Load user-specific todos
     try {
       const userTodos = await loadTodosFromDB(userId);
@@ -242,17 +249,15 @@ io.on('connection', (socket) => {
 
   // Handle adding a new todo
   socket.on('addTodo', async (todo) => {
-    if (!currentUserId) {
-      console.log('User not authenticated, rejecting addTodo');
-      return;
-    }
-
-    console.log('Received addTodo event:', todo);
-    const todoWithUser = { ...todo, userId: currentUserId };
+    // Allow guest users or authenticated users
+    const userId = currentUserId || 'guest';
+    console.log('Received addTodo event:', todo, 'from user:', userId);
+    
+    const todoWithUser = { ...todo, userId: userId };
     todos.push(todoWithUser);
     await saveTodoToDB(todoWithUser);
     socket.emit('todoAdded', todoWithUser); // Only send to the user who added it
-    console.log('Emitted todoAdded event for user:', currentUserId);
+    console.log('Emitted todoAdded event for user:', userId);
   });
 
   // Handle toggling todo completion

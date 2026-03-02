@@ -15,8 +15,10 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem('token'));
 
-  // API base URL
-  const API_BASE_URL = 'http://localhost:5000/api';
+  // Use environment variable or default to localhost for development
+  const API_BASE_URL = process.env.REACT_APP_API_URL 
+    ? `${process.env.REACT_APP_API_URL}/api` 
+    : 'http://localhost:5000/api';
 
   // Login function
   const login = async (email, password) => {
